@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <AssemblyName>Jellyfin.Plugin.CloudBridge</AssemblyName>
+    <RootNamespace>Jellyfin.Plugin.CloudBridge</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Version>0.2.0</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <JellyfinDir Condition="'$(JellyfinDir)' == ''">..\..\runtime\jellyfin\jellyfin</JellyfinDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration\configPage.html" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(JellyfinDir)\MediaBrowser.Controller.dll')">
+    <Reference Include="$(JellyfinDir)\System.Private.CoreLib.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\System.Runtime.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\System.Collections.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\System.Collections.Specialized.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\System.ComponentModel.Primitives.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\System.Diagnostics.Process.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\System.Net.Http.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\System.Private.Uri.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\Microsoft.Extensions.DependencyInjection.Abstractions.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\Microsoft.Extensions.Hosting.Abstractions.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\Microsoft.Extensions.Logging.Abstractions.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\MediaBrowser.Common.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\MediaBrowser.Model.dll"><Private>false</Private></Reference>
+    <Reference Include="$(JellyfinDir)\MediaBrowser.Controller.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

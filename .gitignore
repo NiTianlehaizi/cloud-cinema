@@ -1,0 +1,20 @@
+# ===== 运行时与部署产物（不进版本库）=====
+# Jellyfin 运行时、媒体库 STRM、数据库、日志、缓存、插件二进制
+/runtime/
+/deploy/
+
+# ===== 构建产物 =====
+target/
+**/target/
+**/*.pdb
+
+# ===== 编辑器 / 系统 =====
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ===== 本地环境与密钥 =====
+.env
+*.local.json

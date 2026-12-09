@@ -45,7 +45,22 @@ namespace P0Embed
         const uint SWP_FRAMECHANGED = 0x0020, SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
 
         const string PotExe = @"C:\Program Files\DAUM\PotPlayer\PotPlayerMini64.exe";
-        const string DemoMp4 = @"C:\Users\17246\Documents\叫什么好呢\antigravity\TV\cloud-cinema-test\deploy\cloud-bridge-data\demo-media\Demo.S01E01.2160p.REMUX.DV.Atmos.mp4";
+        static string ResolveDemoMp4()
+        {
+            var fromEnv = Environment.GetEnvironmentVariable("CLOUD_CINEMA_DEMO_MP4");
+            if (!string.IsNullOrWhiteSpace(fromEnv) && File.Exists(fromEnv))
+                return fromEnv;
+
+            var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (dir != null)
+            {
+                var candidate = Path.Combine(dir.FullName, "deploy", "cloud-bridge-data", "demo-media", "Demo.S01E01.2160p.REMUX.DV.Atmos.mp4");
+                if (File.Exists(candidate))
+                    return candidate;
+                dir = dir.Parent;
+            }
+            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Demo.S01E01.2160p.REMUX.DV.Atmos.mp4");
+        }
 
         readonly Panel videoHost;
         readonly Label status;
@@ -87,7 +102,9 @@ namespace P0Embed
             try
             {
                 L("[1] 启动并嵌入 PotPlayer");
-                Process.Start(PotExe, $"\"{DemoMp4}\" /current");
+                var demoMp4 = ResolveDemoMp4();
+                if (!File.Exists(demoMp4)) { L("    ✗ 未找到演示视频: " + demoMp4); await Finish(); return; }
+                Process.Start(PotExe, $"\"{demoMp4}\" /current");
                 potHwnd = await Task.Run(() => WaitForWindow(15000));
                 if (potHwnd == IntPtr.Zero) { L("    ✗ 未找到窗口"); await Finish(); return; }
 

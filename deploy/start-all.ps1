@@ -18,7 +18,12 @@ $env:JELLYFIN_URL = "http://127.0.0.1:8096"
 $existingJf = Get-Process -Name "jellyfin" -ErrorAction SilentlyContinue
 if (-not $existingJf) {
   Get-Process -Name "cloud-bridge" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-  $ffmpeg = "C:\Users\17246\ffmpeg\bin\ffmpeg.exe"
+  $ffmpegCandidates = @(
+    (Join-Path $Root "runtime\ffmpeg\bin\ffmpeg.exe"),
+    (Join-Path $env:USERPROFILE "ffmpeg\bin\ffmpeg.exe"),
+    (Get-Command ffmpeg -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -ErrorAction SilentlyContinue)
+  ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+  $ffmpeg = $ffmpegCandidates | Select-Object -First 1
   $jfArgs = @(
     "--datadir", (Join-Path $Deploy "jellyfin-data"),
     "--cachedir", (Join-Path $Deploy "jellyfin-cache"),
@@ -26,7 +31,7 @@ if (-not $existingJf) {
     "--logdir", (Join-Path $Deploy "jellyfin-log"),
     "--webdir", (Join-Path $JfDir "jellyfin-web")
   )
-  if (Test-Path -LiteralPath $ffmpeg) {
+  if ($ffmpeg) {
     $jfArgs += @("--ffmpeg", $ffmpeg)
   }
   Write-Host "[1/2] 正在启动 Jellyfin 12.4（内置 CloudBridge 插件将自动静默拉起网盘加速服务）..." -ForegroundColor Cyan

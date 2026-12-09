@@ -1,0 +1,940 @@
+/*
+ * 主页 D：Netflix / Apple TV+ 全幅沉浸直通「继续观看」风
+ * 搭配 ElegantFin + KefinTweaks + Media Bar v6 (layout: "classic")
+ *
+ * 视觉要点：
+ *   1) 全透明顶栏贴合全宽大海报，去掉卡片流光保证滚动丝滑；
+ *   2) 全幅大海报延伸至 ~84vh，底部超长平滑渐隐融入深色底色；
+ *   3) 「继续观看」直接叠在海报底部渐隐区上（~58vh），「我的媒体」与「直播电视」自动顺移至底部，
+ *      首屏呈现「全幅大海报 → 继续观看 → 接下来」的无缝流媒体观感。
+ */
+
+:root {
+  /* ElegantFin 官方推荐变量：全局毛玻璃顶栏 + 关掉悬停流光 + 居中播放键 + 悬停快捷按钮 */
+  --cardHoverEffect: none;
+  --extraCardButtonsVisibility: block;
+  --overlayPlayButtonPosition: 50%;
+
+  /* 主页 D 比例：全幅底图 84vh，继续观看卡片在 58vh 处直接叠入渐隐区 */
+  --dsh-hero-height: clamp(520px, 84vh, 860px);
+  --dsh-hero-content-top: clamp(355px, 57vh, 575px);
+  /* 覆盖 Media Bar v6 原生仅 2%~8% 的生硬底部遮罩，改为 45% 超长柔和羽化 */
+  --slideshow-bottom-fade: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 54%,
+    rgba(0, 0, 0, 0.72) 72%,
+    rgba(0, 0, 0, 0.25) 88%,
+    transparent 100%
+  );
+}
+
+/* 全局固定毛玻璃顶栏：统一所有状态，禁用 headroom 下滑自动隐藏/跳变 */
+.skinHeader,
+.skinHeader.semiTransparent,
+.skinHeader-withBackground,
+.skinHeader.headroom--pinned,
+.skinHeader.headroom--unpinned,
+.MuiAppBar-root {
+  position: fixed !important;
+  top: 0 !important;
+  transform: none !important;
+  background: rgba(12, 17, 29, 0.56) !important;
+  backdrop-filter: blur(20px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* 1. 全宽贴顶大海报容器：把超长羽化遮罩直接加在外层容器，彻底消除任何子层的底部硬切线 */
+#slides-container {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: var(--dsh-hero-height) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.72) 78%,
+    rgba(0, 0, 0, 0.25) 90%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 62%,
+    rgba(0, 0, 0, 0.72) 78%,
+    rgba(0, 0, 0, 0.25) 90%,
+    transparent 100%
+  ) !important;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 隐藏 Media Bar v6 的实色左侧色块 .plate，让剧照像预览图 D 一样全幅铺满 */
+#slides-container .plate {
+  display: none !important;
+}
+
+#slides-container .slide {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+#slides-container .slide.active .slide-content,
+#slides-container .dots-container,
+#slides-container .arrow,
+#slides-container button,
+#slides-container a {
+  pointer-events: auto;
+}
+
+/* 2. 全幅底图：底部超长柔和渐隐，直接铺在「继续观看」卡片背后 */
+#slides-container .backdrop-container {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 44%,
+    rgba(0, 0, 0, 0.72) 64%,
+    rgba(0, 0, 0, 0.28) 82%,
+    transparent 98%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 44%,
+    rgba(0, 0, 0, 0.72) 64%,
+    rgba(0, 0, 0, 0.28) 82%,
+    transparent 98%
+  ) !important;
+}
+
+#slides-container .backdrop {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 16% !important;
+  border-radius: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+/* 左侧轻暗角保证片名简介清晰，右侧画面保持通透明亮 */
+#slides-container .backdrop-overlay,
+#slides-container .gradient-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(10, 14, 24, 0.78) 0%,
+      rgba(10, 14, 24, 0.42) 32%,
+      rgba(10, 14, 24, 0.06) 60%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(10, 14, 24, 0.48) 0%,
+      transparent 18%,
+      transparent 100%
+    ) !important;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 96%) !important;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 96%) !important;
+  pointer-events: none;
+}
+
+/* 3. 左侧片名/简介/按钮：自然落在「继续观看」正上方 */
+#slides-container .slide-content {
+  position: absolute !important;
+  left: var(--sidePadding, 3.3%) !important;
+  bottom: calc(var(--dsh-hero-height) - var(--dsh-hero-content-top) + 28px) !important;
+  width: min(500px, calc(100% - 2 * var(--sidePadding, 3.3%))) !important;
+  max-height: calc(var(--dsh-hero-content-top) - 80px) !important;
+  overflow: visible !important;
+  gap: 0.65rem !important;
+  z-index: 5 !important;
+}
+
+#slides-container .logo-container {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  max-width: min(340px, 68%) !important;
+  max-height: clamp(54px, 12vh, 115px) !important;
+}
+
+#slides-container .logo-container img {
+  max-height: clamp(54px, 12vh, 115px) !important;
+  width: auto !important;
+  object-fit: contain !important;
+}
+
+#slides-container .plot-container {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  line-height: 1.5 !important;
+  font-size: 0.92rem !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+/* 指示点挪到右下角，复刻 Netflix / 预览图 D 布局 */
+#slides-container .dots-container {
+  left: auto !important;
+  right: var(--sidePadding, 3.3%) !important;
+  transform: none !important;
+  bottom: calc(var(--dsh-hero-height) - var(--dsh-hero-content-top) + 34px) !important;
+  z-index: 6 !important;
+}
+
+#slides-container .dot {
+  background-color: rgba(255, 255, 255, 0.45) !important;
+  border-radius: 999px !important;
+  height: 5px !important;
+  width: 6px !important;
+  transition: width 0.35s ease, background-color 0.35s ease !important;
+}
+
+#slides-container .dot.active {
+  background-color: #ffffff !important;
+  width: 22px !important;
+  transform: none !important;
+}
+
+/* 4. 按钮胶囊风格与 ElegantFin 统一 */
+#slides-container .play-button {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif !important;
+  font-weight: 600 !important;
+  border-radius: 999px !important;
+}
+
+#slides-container .detail-button,
+#slides-container .favorite-button {
+  border-radius: 999px !important;
+}
+
+/* 5. 下方首页分区：直接让「继续观看」叠入海报底部渐隐区，「我的媒体」与「直播电视」自动移到底部 */
+.homeSectionsContainer {
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+  margin-top: var(--dsh-hero-content-top) !important;
+  z-index: 6 !important;
+}
+
+/* 精准把「我的媒体」和「直播电视」排到页面底部，不误伤「继续观看」和「接下来」 */
+.homeSectionsContainer > .verticalSection:has([data-type="CollectionFolder"]),
+.homeSectionsContainer > .verticalSection:has(.homeLibraryButton) {
+  order: 99 !important;
+}
+
+/* 较矮窗口 / 半屏分窗自动收紧，保证首屏完整 */
+@media (max-height: 760px) {
+  :root {
+    --dsh-hero-height: clamp(430px, 80vh, 610px);
+    --dsh-hero-content-top: clamp(285px, 53vh, 415px);
+  }
+  #slides-container .plot-container {
+    -webkit-line-clamp: 2 !important;
+    font-size: 0.85rem !important;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --dsh-hero-height: 62vh;
+    --dsh-hero-content-top: 44vh;
+  }
+  #slides-container .left-arrow,
+  #slides-container .right-arrow {
+    display: none !important;
+  }
+}
+
+/* ================================================================
+ * 6. 剧集 / 电影详情页全面优化（对齐 ElegantFin + KefinTweaks 作者方案）
+ * ================================================================ */
+
+/* 评分星标采用经典 IMDb 金色 */
+.starIcon {
+  --colors: var(--imdb);
+}
+
+/* 详情页背景大图柔和渐隐融入深色页面底色，无生硬切边 */
+.itemBackdrop {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.45) 80%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.45) 80%,
+    transparent 100%
+  ) !important;
+}
+
+/* 剧集/电影详情页演职员：社区高好评「紧凑圆形头像」风格，避免大图占满一屏 */
+#castContent .card.personCard,
+.peopleSection .card.personCard {
+  width: clamp(92px, 8.5vw, 124px) !important;
+}
+
+#castContent .cardScalable,
+.peopleSection .cardScalable {
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+#castContent .cardPadder,
+.peopleSection .cardPadder {
+  padding-bottom: 100% !important;
+}
+
+#castContent .cardImageContainer,
+.peopleSection .cardImageContainer {
+  border-radius: 50% !important;
+  background-position: center 20% !important;
+}
+
+#castContent .cardText,
+.peopleSection .cardText {
+  text-align: center !important;
+  font-size: 0.85em !important;
+}
+
+/* KefinTweaks 剧集选集/选季模块与 ElegantFin 圆角、字体、间距统一 */
+.series-episodes-mount {
+  margin-top: 1.25em !important;
+}
+
+.series-episodes-mount select,
+.series-episodes-mount .emby-select {
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 0.45em 1.8em 0.45em 0.9em !important;
+  color: #fff !important;
+}
+
+/* 传统竖排分集列表（如点进单季页）卡片化留白与悬停微亮 */
+.listItem-largeImage {
+  border-radius: 12px !important;
+  transition: background-color 0.2s ease !important;
+  padding: 0.55em 0.75em !important;
+}
+
+.listItem-largeImage:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.listItemImage-large {
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+/* 详情页 KefinTweaks 面包屑导航柔和样式 */
+.kefin-breadcrumbs,
+.kt-breadcrumbs {
+  font-size: 0.9rem !important;
+  opacity: 0.85;
+  margin-bottom: 0.5rem !important;
+}
+
+/* ================================================================
+ * 7. 全站详情页统一基础层（电影 + 剧集 + 单季，第 0ms 立即生效，消除“先原版后刷新”闪烁）
+ * ================================================================ */
+@media (min-width: 1100px) {
+  #itemDetailPage {
+    overflow-x: clip !important;
+  }
+
+  /* 全幅背景剧照：无条件设为固定羽化背景层，彻底消除顶部空白与切页跳动 */
+  #itemDetailPage .itemBackdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 62vh !important;
+    opacity: 0.52 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* ClearLogo 艺术字：无条件显式撑开高度，避免 0px 塌陷 */
+  #itemDetailPage .detailLogo {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    display: block !important;
+    height: 76px !important;
+    width: min(360px, 34vw) !important;
+    margin: 86px 0 -70px var(--sidePadding, 3.3%) !important;
+    background-size: contain !important;
+    background-position: left center !important;
+    background-repeat: no-repeat !important;
+    z-index: 4 !important;
+  }
+
+  #itemDetailPage .detailPageWrapperContainer {
+    position: relative !important;
+    display: block !important;
+    margin-top: 0 !important;
+    padding: 86px var(--sidePadding, 3.3%) 3rem var(--sidePadding, 3.3%) !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+    z-index: 2 !important;
+  }
+
+  /* 无条件去掉片名/剧集名底下的深灰背景框、边框、毛玻璃与多余的 25vh 空白，并用 Flex 列流彻底防止 .infoWrapper (flex: 1 0 0) 高度塌陷重叠 */
+  #itemDetailPage .detailRibbon {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 0.75rem !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-align: left !important;
+  }
+
+  #itemDetailPage .infoWrapper {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    flex: 0 0 auto !important;
+    gap: 0.45rem !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-align: left !important;
+  }
+
+  #itemDetailPage .nameContainer {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    text-align: left !important;
+  }
+
+  #itemDetailPage .itemMiscInfo {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  #itemDetailPage .mainDetailButtons {
+    position: relative !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0.2rem 0 0 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  #itemDetailPage .detailSectionContent {
+    min-height: 0 !important;
+    align-content: start !important;
+  }
+
+  /* 主标题：电影与剧集统一大号加粗 + 柔和阴影 */
+  #itemDetailPage .nameContainer h1.itemName,
+  #itemDetailPage .nameContainer .itemName {
+    display: block !important;
+    font-family: Inter, "Microsoft YaHei", "PingFang SC", sans-serif !important;
+    font-size: clamp(1.85rem, 2.5vw, 2.6rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.2 !important;
+    color: #ffffff !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72) !important;
+    margin: 0 0 0.35rem 0 !important;
+  }
+
+  #itemDetailPage .nameContainer .originalTitle {
+    font-size: 0.95rem !important;
+    opacity: 0.72 !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  /* 电影/视频版本、视频轨、音轨、字幕下拉选择栏精致化 */
+  #itemDetailPage .trackSelections {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin: 0.5rem 0 0.75rem 0 !important;
+  }
+
+  #itemDetailPage .trackSelections .selectContainer {
+    margin: 0 !important;
+    min-width: 150px !important;
+  }
+
+  #itemDetailPage .trackSelections select.detailTrackSelect {
+    border-radius: 10px !important;
+    background: rgba(15, 22, 38, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    padding: 0.45em 1.8em 0.45em 0.85em !important;
+    color: #fff !important;
+  }
+
+  /* 底部全宽区域（演职员 + 猜你喜欢）统一锁死横向溢出 */
+  #itemDetailPage .detailPageSecondaryContainer {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    margin-top: 2rem !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  /* ================================================================
+   * 7A. 电影详情页默认布局：左海报 + 右完整电影信息（精致不空旷）
+   * ================================================================ */
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailPagePrimaryContainer {
+    display: grid !important;
+    grid-template-columns: clamp(210px, 16vw, 260px) minmax(0, 1fr) !important;
+    column-gap: clamp(26px, 3vw, 48px) !important;
+    row-gap: 0.9rem !important;
+    align-items: start !important;
+    align-content: start !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailPagePrimaryContent,
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailSection {
+    display: contents !important;
+  }
+
+  /* 电影左侧海报：收进第 1 列并跨行吸顶 */
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailImageContainer {
+    grid-column: 1 !important;
+    grid-row: 1 / span 6 !important;
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailImageContainer .card {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* 电影右侧信息流：标题 + 评分 + 播放按钮 + 音轨/版本 + 简介 + 导演/类型 */
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailRibbon,
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .trackSelections,
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailSectionContent,
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .itemDetailsGroup {
+    grid-column: 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 820px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* 电影页如有 ClearLogo，自动右移与第 2 列文字对齐 */
+  #itemDetailPage:not(:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide))) .detailLogo {
+    margin-left: calc(var(--sidePadding, 3.3%) + clamp(210px, 16vw, 260px) + clamp(26px, 3vw, 48px)) !important;
+  }
+
+  /* ================================================================
+   * 7B. 剧集 / 季详情页左右分栏布局（左信息 37% + 右选季选集 63%）
+   * ================================================================ */
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailPagePrimaryContainer {
+    display: grid !important;
+    grid-template-columns: minmax(330px, 37%) minmax(0, 63%) !important;
+    grid-auto-rows: min-content !important;
+    column-gap: clamp(24px, 2.8vw, 44px) !important;
+    row-gap: 1rem !important;
+    align-items: start !important;
+    align-content: start !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  /* 摊平中间包装层，让简介(左)与分集(右)成为同一 Grid 的直接子项 */
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailPagePrimaryContent,
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailSection {
+    display: contents !important;
+  }
+
+  /* 左栏元素归位到第 1 列并严格锁定上下顺序（1 标题按钮 → 2 片源版本 → 3 音轨 → 4 简介 → 5 元信息 → 6 演职人员） */
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailImageContainer,
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailRibbon,
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .dsh-season-versions,
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .trackSelections,
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailSectionContent,
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .itemDetailsGroup,
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .dsh-left-cast {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailRibbon { grid-row: 1 !important; }
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .dsh-season-versions { grid-row: 2 !important; margin-top: 0.25rem !important; }
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .trackSelections { grid-row: 3 !important; }
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailSectionContent { grid-row: 4 !important; }
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .itemDetailsGroup { grid-row: 5 !important; }
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .dsh-left-cast { grid-row: 6 !important; }
+
+  /* 剧集页隐藏左栏多余的悬浮大海报（已有全幅背景 + 艺术字/大标题） */
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailImageContainer {
+    display: none !important;
+  }
+
+  /* 右栏顺序：多季剧集页第 1 行为选季栏；单季详情页（无 .series-episodes-mount）右栏分集跨多行，避免撑高第 1 行把左栏顶下去 */
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) #listChildrenCollapsible {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #itemDetailPage:not(:has(.series-episodes-mount)):has(#listChildrenCollapsible:not(.hide)) #listChildrenCollapsible {
+    grid-row: 1 / span 12 !important;
+  }
+
+  /* 单季页移入左栏下部的演职人员：紧凑横向滚动不溢出左栏 */
+  #itemDetailPage .dsh-left-cast {
+    margin-top: 0.75rem !important;
+    overflow: hidden !important;
+  }
+
+  #itemDetailPage .dsh-left-cast #castContent .itemsContainer {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 10px !important;
+    padding-bottom: 8px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent !important;
+  }
+
+  #itemDetailPage .dsh-left-cast #castContent .card.personCard {
+    flex: 0 0 84px !important;
+    width: 84px !important;
+    min-width: 84px !important;
+    margin: 0 !important;
+  }
+
+  /* 选季区：保持单行横向滚动（多季不换行挤占），四边留足空间并放开卡片外层溢出，彻底避免白框被裁切 */
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible #childrenContent {
+    overflow: visible !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible #childrenContent .itemsContainer {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    gap: 10px !important;
+    padding: 8px 10px 12px 8px !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(255, 255, 255, 0.22) transparent !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible #childrenContent .itemsContainer .card {
+    flex: 0 0 clamp(132px, 10vw, 156px) !important;
+    width: clamp(132px, 10vw, 156px) !important;
+    min-width: 132px !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible #childrenContent .itemsContainer .cardBox {
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible #childrenContent .itemsContainer .cardText {
+    font-size: 0.88rem !important;
+    padding-top: 6px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible .sectionTitle {
+    font-size: 1rem !important;
+    margin: 0 0 6px 0 !important;
+    opacity: 0.88;
+  }
+
+  /* 选集区：多季时紧贴选季下方（第 2 行），单季隐藏选季栏时自动顶格第 1 行 */
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailSection > :has(.series-episodes-mount) {
+    grid-column: 2 !important;
+    grid-row: 2 / span 8 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    margin-top: 0.35rem !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount):not(:has(#listChildrenCollapsible:not(.hide))) .detailSection > :has(.series-episodes-mount) {
+    grid-row: 1 / span 8 !important;
+    margin-top: 0 !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .nextUpSection {
+    grid-column: 2 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    margin-top: 0.5rem !important;
+  }
+
+  /* 每集卡片下方的剧情注释（由 zh-cn-patch.js 自动注入 Overview） */
+  .series-episodes-mount .dsh-ep-overview {
+    margin-top: 4px !important;
+    padding: 0 2px !important;
+    font-size: 0.78rem !important;
+    line-height: 1.42 !important;
+    color: rgba(255, 255, 255, 0.68) !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    text-align: left !important;
+  }
+
+  /* 有「季」海报栏时，隐藏选集里多余的「选择季」按钮 */
+  #itemDetailPage:has(#listChildrenCollapsible:not(.hide)) .series-episodes-mount .multi-query-picker-button {
+    display: none !important;
+  }
+
+  /* 季海报选中高亮态 */
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible .card[data-type="Season"] {
+    cursor: pointer !important;
+    transition: transform 0.2s ease, opacity 0.2s ease !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible .card[data-type="Season"].dsh-season-active .cardScalable {
+    border-color: rgba(255, 255, 255, 0.95) !important;
+    outline: none !important;
+    box-shadow: 0 4px 16px rgba(100, 165, 255, 0.42) !important;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible .card[data-type="Season"]:not(.dsh-season-active) {
+    opacity: 0.72;
+  }
+
+  #itemDetailPage:has(.series-episodes-mount) #listChildrenCollapsible .card[data-type="Season"]:not(.dsh-season-active):hover {
+    opacity: 1;
+  }
+
+  /* 静默桥接换季时屏蔽弹窗闪烁 */
+  body.dsh-silent-switch .kefin-multi-query-modal,
+  body.dsh-silent-switch .multiQueryPopover {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: none !important;
+  }
+
+  /* ================================================================
+   * 8. 单季详情页：左侧「片源版本（字幕组/压制组）」选择器
+   * ================================================================ */
+  .dsh-season-versions {
+    margin-top: 1.1rem !important;
+    padding: 0.9rem 1rem !important;
+    background: rgba(15, 22, 38, 0.52) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 14px !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+
+  .dsh-season-versions-title {
+    font-size: 0.85rem !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.72) !important;
+    margin-bottom: 0.65rem !important;
+    letter-spacing: 0.03em !important;
+  }
+
+  .dsh-season-versions-list {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .dsh-ver-pill {
+    appearance: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: rgba(255, 255, 255, 0.86) !important;
+    border-radius: 999px !important;
+    padding: 0.42rem 0.85rem !important;
+    font-size: 0.82rem !important;
+    font-family: Inter, "Microsoft YaHei", sans-serif !important;
+    cursor: pointer !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .dsh-ver-pill:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    color: #fff !important;
+  }
+
+  .dsh-ver-pill.active {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: #fff !important;
+    color: #0b101c !important;
+    font-weight: 600 !important;
+  }
+
+  .dsh-ver-pill .dsh-ver-count {
+    font-size: 0.74rem !important;
+    opacity: 0.68 !important;
+  }
+
+  .dsh-ver-pill.active .dsh-ver-count {
+    opacity: 0.82 !important;
+  }
+
+  .listItem.dsh-ver-missing {
+    opacity: 0.42 !important;
+  }
+
+  .dsh-ep-ver-badge {
+    display: inline-block !important;
+    margin-left: 6px !important;
+    padding: 1px 7px !important;
+    border-radius: 6px !important;
+    font-size: 0.72rem !important;
+    font-weight: 500 !important;
+    background: rgba(96, 165, 250, 0.18) !important;
+    border: 1px solid rgba(96, 165, 250, 0.35) !important;
+    color: #bfdbfe !important;
+    vertical-align: middle !important;
+  }
+
+  /* 右栏分集条目：参考 Finimalism 紧凑排版（1 行加粗标题 + 2 行简介） */
+  #itemDetailPage #listChildrenCollapsible .listItemBodyText:not(.secondary) {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 1 !important;
+    overflow: hidden !important;
+    font-weight: 600 !important;
+  }
+
+  #itemDetailPage #listChildrenCollapsible .listItem-overview {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
+    opacity: 0.78 !important;
+  }
+
+  /* 5) 底部全宽区域：演职人员 + 更多类似的（独立在分栏下方，不撑破页面） */
+  #itemDetailPage:has(.series-episodes-mount, #listChildrenCollapsible:not(.hide), #childrenCollapsible:not(.hide)) .detailPageSecondaryContainer {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    margin-top: 2rem !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+}
+
+

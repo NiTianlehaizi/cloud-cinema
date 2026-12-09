@@ -3,7 +3,7 @@
 /runtime/
 
 # deploy/ 采用「白名单」策略：
-#   只放行脚本与文档（.ps1 / .bat / .md），其余一概排除
+#   只放行脚本、样式与文档（.ps1 / .bat / .css / .js / .md），其余一概排除
 #   排除项：jellyfin-data（数据库）、jellyfin-cache、jellyfin-config、
 #           jellyfin-log、cloud-bridge-data（含 1339 个 STRM）、theme/backup
 /deploy/*
@@ -12,6 +12,8 @@
 !/deploy/theme/
 /deploy/theme/*
 !/deploy/theme/*.ps1
+!/deploy/theme/*.css
+!/deploy/theme/*.js
 !/deploy/theme/*.md
 
 # ===== 构建产物 =====

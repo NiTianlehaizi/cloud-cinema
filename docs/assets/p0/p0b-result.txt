@@ -1,0 +1,27 @@
+﻿[1] 启动 PotPlayer
+    源文件: Demo.S01E01.2160p.REMUX.DV.Atmos.mp4
+    进程 PID = 35428
+[2] 等待 PotPlayer 主窗口
+    句柄 = 0x3A0FC8
+    类名 = PotPlayer64
+    标题 = PotPlayer
+    位置 = (0,0) 尺寸 = 2560x1440
+    样式(前) = 0x960B0000  有WS_CAPTION=False  有WS_POPUP=True
+    父窗口(前) = 0x0
+[3] SetParent 到视频区
+    返回旧父 = 0x1000C   GetLastError = 0
+[4] 去边框 + 子窗口样式
+    样式(后) = 0x56000000   SetWindowLong 返回 = 0x960B0000  err = 0
+[5] 摆位到视频区
+    SetWindowPos = True  err = 0
+[6] 复核
+    父窗口(后) = 0x1D1014  ✓ 已挂到视频区
+    WS_CHILD = True
+    样式(复核) = 0x56000000  有WS_CAPTION=False
+    位置(后) = (801,422) 尺寸 = 2560x1440
+    视频区屏幕位置 = (801,422)
+[7] 截图存证
+    已保存 p0-shot.png
+
+=== 结论 ===
+✓ SetParent 成功，PotPlayer 已成为视频区的子窗口

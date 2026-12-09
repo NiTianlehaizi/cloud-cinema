@@ -176,6 +176,18 @@ pub struct ResolvedStream {
 #### 内置播放器渲染集成方式
 - 借鉴 `QuarkBox` 与 `YunX-Desktop` 的桌面原生嵌入实践：当用户启用已安装的内置 `libmpv` 时，在 Tauri 主窗口内创建独立原生无边框播放视图（或独立播放窗口 HWND），由 `libmpv` 通过 `wid` 绑定 D3D11 表面直接渲染，叠加轻量悬浮透明控制栏（播放/暂停、进度条、音轨/字幕、清晰度/线路切换、实时码率 HUD `I` 键开关），彻底避免 WebView 视频解码开销。
 
+#### 增补：从「内置 libmpv」扩展到「用户自带播放器」
+
+本节原方案只覆盖内置 `libmpv` 的真嵌入（`wid` 纹理绑定）。若要支持**用户自己的外部播放器**（PotPlayer、MPC 等，它们没有 `wid` 这类接口），必须改用 Win32 **窗口收养**（`SetParent` 成 `WS_CHILD`），即方案五定义的 **L1 级**。
+
+该路径的两个致命风险已通过 P0 最小工程实测证伪：
+
+1. `SetParent` 对 PotPlayer 有效（`WS_CHILD` 成立、去边框成功、画面精确填满区域）；
+2. 但 PotPlayer 默认**全屏启动**时会守护自身尺寸（`2560×1440` 无法被 `SetWindowPos` 改变），必须在嵌入前先发 `ESC` 退出全屏，否则是"看起来嵌了、实际盖住一切"的假成功；
+3. WebView2 以 `Transparent` 背景叠加在原生视频之上可行，网页控制条能浮在画面之上。
+
+完整实证数据、内核能力分级（L0–L3）与统一适配契约见 [design-05-player-kernel-adapter.md](design-05-player-kernel-adapter.md)。
+
 ---
 
 ### 3.5 剧集与“单集标签”双层刮削显示体系（超越 Ghosten-Player）

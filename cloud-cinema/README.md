@@ -37,7 +37,7 @@
 | **方案一：独立桌面端（Tauri v2）** | `apps/desktop/` | Rust 核心 + React/Tailwind 现代窗口化桌面端，随开随关免常驻服务（设计见 `docs/design-01-tauri-rust-desktop.md`） |
 | **方案二：Jellyfin 零魔改适配（主推落地）** | `crates/cloud-bridge/` + `jellyfin-plugin/` | 独立的 Rust Sidecar（监听 `19800`）+ 轻量 MIT 插件 + 前端增强脚本，原版 Jellyfin 零改动获得多网盘直连、单集标签徽章、防剧透模糊与五大播放器（设计见 `docs/design-02-jellyfin-cloud-bridge.md`） |
 
-> 此外还有一层**可选的纯前端皮肤层**（`deploy/theme/`）：Finimalism 主题 + Media Bar 首页幻条，资源全部本地化，仅改动 `jellyfin-web/index.html` 一处并可一键回退，不改动任何服务端与数据库（设计见 `docs/design-03-skin-localization.md`）。
+> 此外还有一层**可选的纯前端皮肤层**（`deploy/theme/`）：默认 ElegantFin 主题 + KefinTweaks 交互增强 + Media Bar 沉浸大海报（支持 `-Preset finimalism` 切回旧预设），资源全部本地化，仅改动 `jellyfin-web/index.html` 一处并可一键回退，不改动任何服务端与数据库（设计见 `docs/design-03-skin-localization.md`）。
 
 ---
 
@@ -85,6 +85,8 @@ dotnet build -c Release
 - **方案一详细设计**：[../docs/design-01-tauri-rust-desktop.md](../docs/design-01-tauri-rust-desktop.md)
 - **方案二详细设计**：[../docs/design-02-jellyfin-cloud-bridge.md](../docs/design-02-jellyfin-cloud-bridge.md)
 - **方案三详细设计（前端皮肤本地化）**：[../docs/design-03-skin-localization.md](../docs/design-03-skin-localization.md)
+- **方案四设计（浏览器内接管，实验终止）**：[../docs/design-04-potplayer-native-shell.md](../docs/design-04-potplayer-native-shell.md)
+- **方案五设计（播放内核接入层，P0 已验证）**：[../docs/design-05-player-kernel-adapter.md](../docs/design-05-player-kernel-adapter.md)
 - **前期可行性分析**：[../feasibility-analysis.md](../feasibility-analysis.md)
 - **文档总入口**：[../docs/README.md](../docs/README.md)
 

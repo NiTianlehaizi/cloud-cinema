@@ -8,6 +8,11 @@ target/
 **/target/
 **/*.pdb
 
+# .NET（tools/ 下的 P0 验证工程）
+**/bin/
+**/obj/
+*.user
+
 # ===== 编辑器 / 系统 =====
 .vs/
 .vscode/

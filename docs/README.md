@@ -11,6 +11,7 @@ Jellyfin 多网盘直连影院方案的文档总入口。代码主体见 [`../cl
 | [user-guide.md](user-guide.md) | 使用者 | 一键启动、首次配置、媒体库导入、播放器切换、皮肤与回退 |
 | [architecture-and-api.md](architecture-and-api.md) | 开发者 | `cloud-core` 内核模块拆解、`cloud-bridge` HTTP API 规范 |
 | [external-plugin-protocol.md](external-plugin-protocol.md) | 扩展开发者 | 独立进程网盘插件的 4 端点 HTTP JSON 协议（MIT/AGPL 隔离） |
+| [repository.md](repository.md) | 维护者 | 仓库地址、纳入范围、`deploy/` 白名单忽略策略、提交规范、推送凭证与链接校验 |
 | [design-01-tauri-rust-desktop.md](design-01-tauri-rust-desktop.md) | 架构评审 | 方案一：Tauri v2 独立桌面端设计 |
 | [design-02-jellyfin-cloud-bridge.md](design-02-jellyfin-cloud-bridge.md) | 架构评审 | 方案二：Jellyfin 零魔改适配（Sidecar + 插件 + Web Enhancer） |
 | [design-03-skin-localization.md](design-03-skin-localization.md) | 架构评审 / 运维 | 方案三：前端皮肤本地化与交互优化（默认 ElegantFin + KefinTweaks + Media Bar 沉浸大海报，可切回 Finimalism 预设） |
@@ -29,6 +30,7 @@ Jellyfin 多网盘直连影院方案的文档总入口。代码主体见 [`../cl
 - **想二次开发内核**：`architecture-and-api.md` → `design-02` 第三章 → 源码 `cloud-cinema/crates/`。
 - **想接入新网盘**：`external-plugin-protocol.md` → 实现独立进程 → 在 CloudBridge 控制台选择外部插件。
 - **想评估技术路线**：`feasibility-analysis.md` → `design-01` 与 `design-02` 的方案对比章节。
+- **想维护仓库 / 提交代码**：`repository.md` → 改忽略规则前先 `git add -n` 干跑 → 改文档后跑链接校验。
 - **想避坑**：先读 `design-04`（浏览器方案的三个坑）与 `design-05` 第一章（全屏守护尺寸的陷阱）。
 
 ---

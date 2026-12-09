@@ -53,7 +53,7 @@
 |---|---|---|
 | **面板与状态** | `GET /` | 返回内置 CloudBridge 管理控制台 HTML 页面 |
 | | `GET /health` | 返回服务版本、内部代理端口、活跃流数量与已注册源清单 |
-| | `GET / POST /api/config` | 读取（自动脱敏凭据）或更新 Jellyfin URL/API Key、STRM 目录、TMDB Key/镜像、HTTP 代理 |
+| | `GET / POST /api/config` | 读取（自动脱敏凭据）或更新 Jellyfin URL/API Key 与 STRM 输出目录 |
 | **数据源与浏览** | `POST /api/sources` | 新增或更新数据源（凭据自动 AES-256-GCM 加密落盘） |
 | | `PATCH / DELETE /api/sources/{id}` | 修改或删除数据源 |
 | | `GET /api/sources/{id}/browse?node_id=...` | 浏览指定网盘/OpenList/本地目录树 |
@@ -63,7 +63,7 @@
 | | `GET / POST /api/bindings` & `PATCH / DELETE /api/bindings/{id}` | 管理网盘文件夹与自定义媒体库的绑定关系 |
 | | `GET /api/jellyfin/libraries` | 查询 Jellyfin 现有媒体库清单 |
 | | `POST /api/jellyfin/import-library` | 一键将本地分类目录创建/追加到 Jellyfin 12.4 媒体库（带 `Authorization: MediaBrowser Token="..."` 鉴权并开启实时监听与刮削） |
-| **同步与流代理** | `POST /api/sync` & `GET /api/sync/status` | 触发全量或指定 `library_id` 媒体库的 STRM + NFO + 伴随字幕/歌词/封面同步及查询进度 |
+| **同步与流代理** | `POST /api/sync` & `GET /api/sync/status` | 触发全量或指定 `library_id` 媒体库的 STRM + 仅标签 `.nfo` + 伴随字幕/歌词同步及查询进度 |
 | | `POST /api/demo/generate` | 生成本地 FFmpeg 演示剧集（含 `.strm` + `tvshow.nfo` + 单集 `<tag>` `.nfo`） |
 | | `GET / HEAD /stream/{provider}/{account}/{node}` | 对外提供带 Range 206 加速、音视频 MIME 识别与自动换链的媒体直链流 |
 | **播放器与增强** | `GET /api/player/detect` | 自动探测本机已安装的 PotPlayer / mpv / VLC / KMPlayer / 内置 `libmpv` |

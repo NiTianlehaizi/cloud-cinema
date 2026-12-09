@@ -18,9 +18,9 @@
   - 通过进程隔离的 `provider-plugin-sdk`（4 端点本地 HTTP JSON 协议），MIT 主程序可按需对接独立的 AGPL-3.0 多网盘扩展进程（如移植自 `YunX-Desktop` 的 UC / 123 / 139 / 迅雷 / 光鸭驱动），**零协议冲突**。
 - **升级版多线程 `LocalStreamProxy`（`axum` + `tokio`）**：
   - 支持多路并发活跃流（不互相打断），有界 2MB Range 分片预取（默认 8 并发 + 16MB 预读），256KB 首包快启 + 文件尾 2MB Cues/moov 加速，遇到上游 `403 / 410 / 412` 单飞锁自动换链重试。
-- **Ghosten-Player 级精细刮削 + 剧集/单集双层标签**：
+- **防和谐清洗 + 双层单集标签体系**：
   - 移植中文网盘防和谐清洗规则（自动处理 `黑丨镜`、`大BB朝1566`、`4K修复版`、`全弹幕版` 等命名并支持父目录回退，绝不改动网盘原文件名）。
-  - 接入 TMDB 搜剧/详/单季单次批量刮削，自动下载 `poster.jpg`、`fanart.jpg` 与单集 `-thumb.jpg` 到本地，并写出兼容 Kodi/Jellyfin 的 `.nfo` 单集 `<tag>`（含技术徽章、网盘来源标签、高分神回/季终集语义标签），支持 HTTP 代理与 API/图片镜像。
+  - **方案二（`CloudBridge`）**生成纯净 `.strm` 与仅含技术规格/网盘来源 `<tag>` 的 `.nfo`（不写占位 `<title>`，将 TMDB / Bangumi 等剧集单集刮削直接交给 Jellyfin 原生插件）；**方案一独立桌面端（`crates/cloud-core/src/scraper/tmdb.rs`）**保留完整 TMDB 批量刮削与本地封面/剧照缓存能力。
 - **自定义多分类媒体库与可视化目录树绑定（`CloudBridge`）**：
   - 自由创建电影 / 电视节目 / 动漫 / 音乐 / MV演唱会 / 电子书与有声书 / 家庭视频 / 混合影音 8 类媒体库，可视化浏览网盘与 OpenList（支持账号密码自动换 JWT Token）目录树并一键绑定、一键导入 Jellyfin 12.4，自动同步 `.ass`/`.srt`/`.lrc` 伴随文件。
 - **设置内自由切换五大播放器框架（不论是否为蓝光原盘）**：
@@ -79,16 +79,18 @@ dotnet build -c Release
 
 ## 五、文档导航
 
+完整项目总览见 [../README.md](../README.md)，文档总入口见 [../docs/README.md](../docs/README.md)：
+
 - **用户部署与使用手册**：[../docs/user-guide.md](../docs/user-guide.md)
 - **系统架构与 API 参考**：[../docs/architecture-and-api.md](../docs/architecture-and-api.md)
 - **外部多网盘插件协议规范**：[../docs/external-plugin-protocol.md](../docs/external-plugin-protocol.md)
-- **方案一详细设计**：[../docs/design-01-tauri-rust-desktop.md](../docs/design-01-tauri-rust-desktop.md)
-- **方案二详细设计**：[../docs/design-02-jellyfin-cloud-bridge.md](../docs/design-02-jellyfin-cloud-bridge.md)
+- **仓库治理与版本控制约定**：[../docs/repository.md](../docs/repository.md)
+- **方案一详细设计（独立桌面端）**：[../docs/design-01-tauri-rust-desktop.md](../docs/design-01-tauri-rust-desktop.md)
+- **方案二详细设计（Jellyfin 零魔改适配）**：[../docs/design-02-jellyfin-cloud-bridge.md](../docs/design-02-jellyfin-cloud-bridge.md)
 - **方案三详细设计（前端皮肤本地化）**：[../docs/design-03-skin-localization.md](../docs/design-03-skin-localization.md)
 - **方案四设计（浏览器内接管，实验终止）**：[../docs/design-04-potplayer-native-shell.md](../docs/design-04-potplayer-native-shell.md)
 - **方案五设计（播放内核接入层，P0 已验证）**：[../docs/design-05-player-kernel-adapter.md](../docs/design-05-player-kernel-adapter.md)
 - **前期可行性分析**：[../feasibility-analysis.md](../feasibility-analysis.md)
-- **文档总入口**：[../docs/README.md](../docs/README.md)
 
 ---
 

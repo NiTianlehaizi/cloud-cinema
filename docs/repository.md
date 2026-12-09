@@ -10,12 +10,12 @@
 |---|---|
 | 远程地址 | `https://github.com/NiTianlehaizi/cloud-cinema.git` |
 | 归属 | `NiTianlehaizi/cloud-cinema` |
-| 可见性 | **private（私有）** |
+| 可见性 | **public（公开）** |
 | 默认分支 | `main` |
 | 本地身份 | `NiTianlehaizi <NiTianlehaizi@users.noreply.github.com>` |
 | 换行处理 | `core.autocrlf = false`（跨平台一致性优先，不自动转换） |
 
-> 仓库创建于 2026-12-08，由本机通过 GitHub API 创建（使用系统凭据管理器中的 OAuth token，**token 仅驻留内存，未写入 `.git/config`、未落盘**）。若日后需要改为公开，在仓库 Settings → Danger Zone 操作，不要改本地配置。
+> 仓库创建于 2026-12-08，由本机通过 GitHub CLI / API 创建（使用系统凭据管理器中的 OAuth token，**token 仅驻留内存，未写入 `.git/config`、未落盘**），于 2026-12-09 完成历史提交安全与本机路径脱敏核验后切换为公开仓库。
 
 ### 提交历史
 
@@ -34,11 +34,12 @@
 
 | 路径 | 内容 | 理由 |
 |---|---|---|
+| `README.md` | 仓库主页说明、双线架构总览、快速开始与全量文档导航 | 项目入口 |
 | `cloud-cinema/` | Rust workspace（cloud-core / cloud-bridge / provider-plugin-sdk）、Jellyfin C# 插件、Tauri 外壳 | 产品源码 |
 | `docs/` | 设计文档、使用手册、架构说明、`assets/` 下的实证截图与日志 | 文档即资产 |
 | `tools/` | 可复跑的验证工程（仅源文件） | 复现能力 |
 | `deploy/*.ps1`、`deploy/*.bat` | 启动/停止脚本 | 运维代码，不是运行数据 |
-| `deploy/theme/*.ps1`、`*.md` | 皮肤安装/还原脚本与操作速查 | 同上 |
+| `deploy/theme/*.ps1`、`*.css`、`*.js`、`*.md` | 皮肤安装/还原脚本、本地定制样式/脚本与操作速查 | 同上 |
 | `feasibility-analysis.md` | 前期可行性分析 | 决策依据 |
 
 ### 2.2 不进库（运行数据与构建产物）
@@ -67,6 +68,8 @@
 !/deploy/theme/
 /deploy/theme/*
 !/deploy/theme/*.ps1
+!/deploy/theme/*.css
+!/deploy/theme/*.js
 !/deploy/theme/*.md
 ```
 
@@ -77,12 +80,12 @@
 改用**白名单**（默认拒绝，显式放行）的理由：
 
 - 新增运行目录时**自动被排除**，不需要每次记得加规则；
-- 只有确认无害的扩展名（`.ps1` / `.bat` / `.md`）才放行；
+- 只有确认无害的扩展名（`.ps1` / `.bat` / `.css` / `.js` / `.md`）才放行；
 - 误放行的风险被限制在"多提交几个文本文件"，而不是"误传几百 MB 数据库"。
 
 ### 3.3 已验证
 
-`git add -n deploy/` 干跑结果：**仅 10 个文件**（3 个 `.ps1` + 3 个 `.bat` + theme 的 4 个），零运行数据。
+`git add -n deploy/` 干跑结果：**仅 12 个文件**（3 个 `.ps1` + 3 个 `.bat` + theme 的 6 个：`install-skin.ps1` / `restore-skin.ps1` / `native-shell.ps1` / `mediabar-blend.css` / `zh-cn-patch.js` / `README.md`），零运行数据。
 
 > **规则改动后必须干跑验证**：`git add -n <路径>`，确认没有 `jellyfin-data`、`.db`、`.strm` 混入再真加。
 
@@ -167,7 +170,7 @@ foreach ($f in $mds) {
 "链接 $total 条，断链 $($broken.Count)"
 ```
 
-当前基线：**36 条链接，0 断链**。
+当前基线：**58 条链接，0 断链**。
 
 ---
 
@@ -214,7 +217,7 @@ git check-ignore -v <path>
 
 ## 九、已知约束与待决事项
 
-1. **仓库当前为私有**。若要公开，需先检查历史提交里是否残留本机路径、token、个人信息的痕迹。
+1. **仓库已切换为公开**（已检查历史提交与追踪文件，确认无真实 token / Cookie 泄漏，并将 `deploy/start-all.ps1` 与 `tools/p0-embed/Form1.cs` 的本机路径改为动态探测）。
 2. **`deploy/theme/backup/` 不入库**，因此换机器后无法直接还原皮肤；还原依赖重新运行 `install-skin.ps1`（上游资产会重新下载）。
 3. **Jellyfin 升级会覆盖 `jellyfin-web`**，皮肤与注入会丢失——这是运行期现象，与仓库无关，重跑安装脚本即可恢复。
 4. **大文件策略未启用 LFS**。当前最大入库文件是 `design-01`（30 KB）与两张 PNG（合计 365 KB），尚无必要；若将来引入视频/模型等资产，再评估 Git LFS。

@@ -36,12 +36,19 @@ Jellyfin 多网盘直连影院方案的文档总入口。代码主体见 [`../cl
 ## 三、方案之间的演进关系
 
 ```
+【播放内核线】
 design-01  Tauri 独立桌面端（原始构想）
    └─ 3.4 播放器调度：调用外部播放器
         └─ design-04  尝试在浏览器里“嵌入”外部播放器 → 失败（浏览器沙箱无解）
               └─ 回到独立版
                    └─ design-05  播放内核接入层：P0 实证 SetParent + WebView2 透明叠加可行
+
+【Jellyfin 落地线（已在用）】
+design-02  CloudBridge 零魔改适配（Sidecar + 插件 + Web Enhancer）
+   └─ design-03  前端皮肤层：Finimalism → 现行 ElegantFin + KefinTweaks
 ```
+
+两条线互不阻塞：**落地线**负责「现在就能用」，**播放内核线**负责「独立版的下一步」。
 
 - **design-04 的价值**在于它用三次实测把「浏览器方案不可能」这件事彻底钉死，避免以后再走回头路。
 - **design-05** 是 current 主线：在独立版里用「网页 UI 浮层 + 原生视频底层」实现一体体验。
